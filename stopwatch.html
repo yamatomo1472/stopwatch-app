@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ストップウォッチ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      color: #eee;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #16213e;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      padding: 40px 32px 32px;
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 6px;
+      color: #a0a8c0;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .display {
+      font-size: 3.4rem;
+      font-weight: 200;
+      letter-spacing: 2px;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 32px;
+      transition: color 0.3s ease;
+    }
+
+    .display.running {
+      color: #63b3ed;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 20px;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+      color: #fff;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    #btnStart {
+      background: #3182ce;
+      flex: 1;
+    }
+    #btnStart:hover {
+      background: #2b6cb0;
+    }
+
+    #btnLap {
+      background: #2d4a7a;
+      flex: 1;
+    }
+    #btnLap:hover:not(:disabled) {
+      background: #3a5f9a;
+    }
+    #btnLap:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    #btnReset {
+      background: #2d3748;
+      color: #a0a8c0;
+      flex: 1;
+    }
+    #btnReset:hover {
+      background: #3a4a5e;
+    }
+
+    .lap-area {
+      display: none;
+      margin-top: 24px;
+      border-top: 1px solid #2d4a7a;
+      padding-top: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .lap-area::-webkit-scrollbar { width: 4px; }
+    .lap-area::-webkit-scrollbar-track { background: #16213e; }
+    .lap-area::-webkit-scrollbar-thumb { background: #2d4a7a; border-radius: 2px; }
+
+    .lap-list {
+      list-style: none;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lap-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 4px;
+      border-bottom: 1px solid #1e2d4a;
+    }
+
+    .lap-list li:last-child {
+      border-bottom: none;
+    }
+
+    .lap-num   { color: #718096; min-width: 60px; text-align: left; }
+    .lap-time  { color: #e2e8f0; font-weight: 600; }
+    .lap-split { color: #63b3ed; min-width: 80px; text-align: right; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Stopwatch</h1>
+    <div class="display" id="display">00:00:00.00</div>
+    <div class="buttons">
+      <button id="btnStart">スタート</button>
+      <button id="btnLap" disabled>ラップ</button>
+      <button id="btnReset">リセット</button>
+    </div>
+    <div class="lap-area" id="lapArea">
+      <ul class="lap-list" id="lapList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const display  = document.getElementById('display');
+    const btnStart = document.getElementById('btnStart');
+    const btnLap   = document.getElementById('btnLap');
+    const btnReset = document.getElementById('btnReset');
+    const lapArea  = document.getElementById('lapArea');
+    const lapList  = document.getElementById('lapList');
+
+    let startTime = 0;
+    let elapsed   = 0;
+    let rafId     = null;
+    let running   = false;
+    let lapCount  = 0;
+    let lastLapMs = 0;
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function formatTime(ms) {
+      const cs  = Math.floor((ms % 1000) / 10);
+      const sec = Math.floor(ms / 1000) % 60;
+      const min = Math.floor(ms / 60000) % 60;
+      const hr  = Math.floor(ms / 3600000);
+      return `${pad(hr)}:${pad(min)}:${pad(sec)}.${pad(cs)}`;
+    }
+
+    function updateDisplay() {
+      const now = elapsed + (performance.now() - startTime);
+      display.textContent = formatTime(now);
+      rafId = requestAnimationFrame(updateDisplay);
+    }
+
+    btnStart.addEventListener('click', () => {
+      if (!running) {
+        startTime = performance.now();
+        running = true;
+        btnStart.textContent = '一時停止';
+        btnLap.disabled = false;
+        display.classList.add('running');
+        rafId = requestAnimationFrame(updateDisplay);
+      } else {
+        elapsed += performance.now() - startTime;
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        running = false;
+        btnStart.textContent = 'スタート';
+        btnLap.disabled = true;
+        display.classList.remove('running');
+        display.textContent = formatTime(elapsed);
+      }
+    });
+
+    btnLap.addEventListener('click', () => {
+      const now = elapsed + (performance.now() - startTime);
+      const split = now - lastLapMs;
+      lapCount++;
+      lastLapMs = now;
+
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span class="lap-num">ラップ ${lapCount}</span>
+        <span class="lap-time">${formatTime(now)}</span>
+        <span class="lap-split">+${formatTime(split)}</span>
+      `;
+      lapList.prepend(li);
+      lapArea.style.display = 'block';
+    });
+
+    btnReset.addEventListener('click', () => {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      running = false;
+      elapsed = 0;
+      lapCount = 0;
+      lastLapMs = 0;
+      btnStart.textContent = 'スタート';
+      btnLap.disabled = true;
+      display.className = 'display';
+      display.textContent = '00:00:00.00';
+      lapList.innerHTML = '';
+      lapArea.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
