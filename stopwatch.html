@@ -8,116 +8,271 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: #1a1a2e;
+      background: #0d0d1a;
       color: #eee;
-      font-family: 'Segoe UI', sans-serif;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-x: hidden;
     }
 
-    .container {
-      background: #16213e;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-      padding: 40px 32px 32px;
+    /* Animated background orbs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #3182ce, transparent);
+      top: -100px; left: -100px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #805ad5, transparent);
+      bottom: -80px; right: -80px;
+      animation-delay: -6s;
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(40px, 30px); }
+    }
+
+    .card {
+      background: rgba(22, 33, 62, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(99, 179, 237, 0.12);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+      padding: 36px 32px 28px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       text-align: center;
+      position: relative;
     }
 
     h1 {
-      font-size: 0.85rem;
-      font-weight: 400;
-      letter-spacing: 6px;
-      color: #a0a8c0;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 8px;
+      color: #4a5568;
       text-transform: uppercase;
-      margin-bottom: 28px;
+      margin-bottom: 32px;
+    }
+
+    /* Ring around display */
+    .ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 28px;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(99, 179, 237, 0.15);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .ring.running {
+      border-color: rgba(99, 179, 237, 0.5);
+      box-shadow: 0 0 30px rgba(99, 179, 237, 0.15), inset 0 0 30px rgba(99, 179, 237, 0.05);
+      animation: ringPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(99,179,237,0.15), inset 0 0 20px rgba(99,179,237,0.05); }
+      50%       { box-shadow: 0 0 45px rgba(99,179,237,0.35), inset 0 0 35px rgba(99,179,237,0.1); }
+    }
+
+    .ring-inner {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(99, 179, 237, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .display {
-      font-size: 3.4rem;
+      font-size: 2.5rem;
       font-weight: 200;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       color: #e2e8f0;
       font-variant-numeric: tabular-nums;
-      margin-bottom: 32px;
-      transition: color 0.3s ease;
+      transition: color 0.4s ease;
+      line-height: 1;
     }
 
-    .display.running {
-      color: #63b3ed;
+    .display.running { color: #63b3ed; }
+
+    .cur-lap-label {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: #4a5568;
+      text-transform: uppercase;
+      margin-top: 2px;
     }
 
+    .cur-lap-time {
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      color: #718096;
+      font-weight: 300;
+      transition: color 0.3s;
+      min-height: 1.2em;
+    }
+
+    .cur-lap-time.active { color: #9f7aea; }
+
+    /* Buttons */
     .buttons {
       display: flex;
       gap: 10px;
       justify-content: center;
-      margin-bottom: 8px;
+      margin-bottom: 20px;
     }
 
     button {
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 12px 20px;
-      transition: transform 0.1s ease, opacity 0.2s ease;
+      padding: 13px 16px;
+      transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
       color: #fff;
+      flex: 1;
+      letter-spacing: 0.5px;
     }
 
-    button:active:not(:disabled) {
-      transform: scale(0.95);
+    button:focus-visible {
+      outline: 2px solid #63b3ed;
+      outline-offset: 2px;
     }
+
+    button:active:not(:disabled) { transform: scale(0.94); }
 
     #btnStart {
-      background: #3182ce;
-      flex: 1;
+      background: linear-gradient(135deg, #3182ce, #2b6cb0);
+      box-shadow: 0 4px 20px rgba(49, 130, 206, 0.35);
     }
-    #btnStart:hover {
-      background: #2b6cb0;
+    #btnStart:hover { background: linear-gradient(135deg, #4299e1, #3182ce); }
+    #btnStart.pause {
+      background: linear-gradient(135deg, #d69e2e, #b7791f);
+      box-shadow: 0 4px 20px rgba(214, 158, 46, 0.35);
     }
+    #btnStart.pause:hover { background: linear-gradient(135deg, #ecc94b, #d69e2e); }
 
     #btnLap {
-      background: #2d4a7a;
-      flex: 1;
+      background: rgba(45, 74, 122, 0.7);
+      border: 1px solid rgba(99, 179, 237, 0.15);
     }
     #btnLap:hover:not(:disabled) {
-      background: #3a5f9a;
+      background: rgba(58, 95, 154, 0.85);
+      box-shadow: 0 4px 16px rgba(99, 179, 237, 0.15);
     }
-    #btnLap:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
+    #btnLap:disabled { opacity: 0.25; cursor: default; }
 
     #btnReset {
-      background: #2d3748;
-      color: #a0a8c0;
-      flex: 1;
+      background: rgba(45, 55, 72, 0.7);
+      color: #718096;
+      border: 1px solid rgba(255,255,255,0.05);
     }
-    #btnReset:hover {
-      background: #3a4a5e;
+    #btnReset:hover { background: rgba(58, 74, 94, 0.85); color: #a0aec0; }
+
+    /* Keyboard shortcut hints */
+    .shortcuts {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
     }
 
+    .shortcut {
+      font-size: 0.65rem;
+      color: #4a5568;
+      letter-spacing: 0.5px;
+    }
+
+    .shortcut kbd {
+      display: inline-block;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.6rem;
+      font-family: inherit;
+      color: #718096;
+      margin-right: 4px;
+    }
+
+    /* Stats bar */
+    .stats {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stats.visible { display: grid; }
+
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+
+    .stat-label {
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      color: #4a5568;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #a0aec0;
+    }
+
+    .stat-value.best  { color: #68d391; }
+    .stat-value.worst { color: #fc8181; }
+
+    /* Lap list */
     .lap-area {
       display: none;
-      margin-top: 24px;
-      border-top: 1px solid #2d4a7a;
+      border-top: 1px solid rgba(99, 179, 237, 0.1);
       padding-top: 12px;
-      max-height: 210px;
+      max-height: 220px;
       overflow-y: auto;
     }
 
-    .lap-area::-webkit-scrollbar { width: 4px; }
-    .lap-area::-webkit-scrollbar-track { background: #16213e; }
+    .lap-area.visible { display: block; }
+
+    .lap-area::-webkit-scrollbar { width: 3px; }
+    .lap-area::-webkit-scrollbar-track { background: transparent; }
     .lap-area::-webkit-scrollbar-thumb { background: #2d4a7a; border-radius: 2px; }
 
     .lap-list {
       list-style: none;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -125,40 +280,109 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 4px;
-      border-bottom: 1px solid #1e2d4a;
+      padding: 8px 6px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+      transition: background 0.2s;
+      animation: slideIn 0.25s ease;
     }
 
-    .lap-list li:last-child {
-      border-bottom: none;
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    .lap-num   { color: #718096; min-width: 60px; text-align: left; }
+    .lap-list li:hover { background: rgba(255,255,255,0.03); }
+
+    .lap-list li.best-lap  { background: rgba(104, 211, 145, 0.07); }
+    .lap-list li.worst-lap { background: rgba(252, 129, 129, 0.07); }
+
+    .lap-badge {
+      font-size: 0.7rem;
+      color: #4a5568;
+      min-width: 64px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-icon {
+      font-size: 0.65rem;
+      width: 14px;
+      text-align: center;
+    }
+
     .lap-time  { color: #e2e8f0; font-weight: 600; }
-    .lap-split { color: #63b3ed; min-width: 80px; text-align: right; font-size: 0.8rem; }
+    .lap-split {
+      min-width: 72px;
+      text-align: right;
+      font-size: 0.75rem;
+    }
+
+    .lap-split.best  { color: #68d391; }
+    .lap-split.worst { color: #fc8181; }
+    .lap-split.normal { color: #63b3ed; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="card">
     <h1>Stopwatch</h1>
-    <div class="display" id="display">00:00:00.00</div>
+
+    <div class="ring-wrap">
+      <div class="ring" id="ring"></div>
+      <div class="ring-inner">
+        <div class="display" id="display">00:00:00.00</div>
+        <div class="cur-lap-label">current lap</div>
+        <div class="cur-lap-time" id="curLap">—</div>
+      </div>
+    </div>
+
     <div class="buttons">
       <button id="btnStart">スタート</button>
       <button id="btnLap" disabled>ラップ</button>
       <button id="btnReset">リセット</button>
     </div>
+
+    <div class="shortcuts">
+      <span class="shortcut"><kbd>Space</kbd>スタート/停止</span>
+      <span class="shortcut"><kbd>L</kbd>ラップ</span>
+      <span class="shortcut"><kbd>R</kbd>リセット</span>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat-box">
+        <div class="stat-label">Laps</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Best</div>
+        <div class="stat-value best" id="statBest">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Avg</div>
+        <div class="stat-value" id="statAvg">—</div>
+      </div>
+    </div>
+
     <div class="lap-area" id="lapArea">
       <ul class="lap-list" id="lapList"></ul>
     </div>
   </div>
 
   <script>
-    const display  = document.getElementById('display');
-    const btnStart = document.getElementById('btnStart');
-    const btnLap   = document.getElementById('btnLap');
-    const btnReset = document.getElementById('btnReset');
-    const lapArea  = document.getElementById('lapArea');
-    const lapList  = document.getElementById('lapList');
+    const display   = document.getElementById('display');
+    const ring      = document.getElementById('ring');
+    const curLap    = document.getElementById('curLap');
+    const btnStart  = document.getElementById('btnStart');
+    const btnLap    = document.getElementById('btnLap');
+    const btnReset  = document.getElementById('btnReset');
+    const lapArea   = document.getElementById('lapArea');
+    const lapList   = document.getElementById('lapList');
+    const stats     = document.getElementById('stats');
+    const statCount = document.getElementById('statCount');
+    const statBest  = document.getElementById('statBest');
+    const statAvg   = document.getElementById('statAvg');
 
     let startTime = 0;
     let elapsed   = 0;
@@ -166,10 +390,24 @@
     let running   = false;
     let lapCount  = 0;
     let lastLapMs = 0;
+    let lapSplits = [];
 
-    function pad(n) {
-      return String(n).padStart(2, '0');
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function beep(freq = 880, duration = 0.06, gain = 0.15) {
+      const osc = audioCtx.createOscillator();
+      const g   = audioCtx.createGain();
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      g.gain.setValueAtTime(gain, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
     }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
 
     function formatTime(ms) {
       const cs  = Math.floor((ms % 1000) / 10);
@@ -179,61 +417,128 @@
       return `${pad(hr)}:${pad(min)}:${pad(sec)}.${pad(cs)}`;
     }
 
+    function formatShort(ms) {
+      const cs  = Math.floor((ms % 1000) / 10);
+      const sec = Math.floor(ms / 1000) % 60;
+      const min = Math.floor(ms / 60000);
+      return `${pad(min)}:${pad(sec)}.${pad(cs)}`;
+    }
+
     function updateDisplay() {
       const now = elapsed + (performance.now() - startTime);
       display.textContent = formatTime(now);
+      if (lapCount > 0) {
+        curLap.textContent = formatShort(now - lastLapMs);
+      }
       rafId = requestAnimationFrame(updateDisplay);
     }
 
-    btnStart.addEventListener('click', () => {
-      if (!running) {
-        startTime = performance.now();
-        running = true;
-        btnStart.textContent = '一時停止';
-        btnLap.disabled = false;
-        display.classList.add('running');
-        rafId = requestAnimationFrame(updateDisplay);
-      } else {
-        elapsed += performance.now() - startTime;
-        cancelAnimationFrame(rafId);
-        rafId = null;
-        running = false;
-        btnStart.textContent = 'スタート';
-        btnLap.disabled = true;
-        display.classList.remove('running');
-        display.textContent = formatTime(elapsed);
-      }
-    });
+    function refreshStats() {
+      if (lapSplits.length === 0) return;
+      const best  = Math.min(...lapSplits);
+      const worst = Math.max(...lapSplits);
+      const avg   = lapSplits.reduce((a, b) => a + b, 0) / lapSplits.length;
+      statCount.textContent = lapSplits.length;
+      statBest.textContent  = formatShort(best);
+      statAvg.textContent   = formatShort(avg);
 
-    btnLap.addEventListener('click', () => {
-      const now = elapsed + (performance.now() - startTime);
+      lapList.querySelectorAll('li').forEach(li => {
+        li.classList.remove('best-lap', 'worst-lap');
+        const split = parseInt(li.dataset.split);
+        const icon  = li.querySelector('.badge-icon');
+        if (split === best)  { li.classList.add('best-lap');  icon.textContent = '▲'; }
+        else if (split === worst && lapSplits.length > 1) { li.classList.add('worst-lap'); icon.textContent = '▼'; }
+        else icon.textContent = '';
+        const sp = li.querySelector('.lap-split');
+        sp.className = 'lap-split ' + (split === best ? 'best' : split === worst && lapSplits.length > 1 ? 'worst' : 'normal');
+      });
+    }
+
+    function doStart() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      startTime = performance.now();
+      running = true;
+      btnStart.textContent = '一時停止';
+      btnStart.classList.add('pause');
+      btnLap.disabled = false;
+      display.classList.add('running');
+      ring.classList.add('running');
+      curLap.classList.add('active');
+      if (lapCount === 0) curLap.textContent = '00:00.00';
+      rafId = requestAnimationFrame(updateDisplay);
+      beep(660, 0.08);
+    }
+
+    function doPause() {
+      elapsed += performance.now() - startTime;
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      running = false;
+      btnStart.textContent = 'スタート';
+      btnStart.classList.remove('pause');
+      btnLap.disabled = true;
+      display.classList.remove('running');
+      ring.classList.remove('running');
+      curLap.classList.remove('active');
+      display.textContent = formatTime(elapsed);
+      beep(440, 0.08);
+    }
+
+    function doLap() {
+      if (!running) return;
+      const now   = elapsed + (performance.now() - startTime);
       const split = now - lastLapMs;
       lapCount++;
       lastLapMs = now;
+      lapSplits.push(split);
 
       const li = document.createElement('li');
+      li.dataset.split = split;
       li.innerHTML = `
-        <span class="lap-num">ラップ ${lapCount}</span>
+        <span class="lap-badge"><span class="badge-icon"></span>ラップ ${lapCount}</span>
         <span class="lap-time">${formatTime(now)}</span>
-        <span class="lap-split">+${formatTime(split)}</span>
+        <span class="lap-split normal">+${formatShort(split)}</span>
       `;
       lapList.prepend(li);
-      lapArea.style.display = 'block';
-    });
+      lapArea.classList.add('visible');
+      stats.classList.add('visible');
+      refreshStats();
+      beep(880, 0.05, 0.1);
+    }
 
-    btnReset.addEventListener('click', () => {
+    function doReset() {
       cancelAnimationFrame(rafId);
       rafId = null;
       running = false;
       elapsed = 0;
       lapCount = 0;
       lastLapMs = 0;
+      lapSplits = [];
       btnStart.textContent = 'スタート';
+      btnStart.classList.remove('pause');
       btnLap.disabled = true;
       display.className = 'display';
+      ring.className = 'ring';
+      curLap.className = 'cur-lap-time';
       display.textContent = '00:00:00.00';
+      curLap.textContent = '—';
       lapList.innerHTML = '';
-      lapArea.style.display = 'none';
+      lapArea.classList.remove('visible');
+      stats.classList.remove('visible');
+      statCount.textContent = '0';
+      statBest.textContent  = '—';
+      statAvg.textContent   = '—';
+    }
+
+    btnStart.addEventListener('click', () => running ? doPause() : doStart());
+    btnLap.addEventListener('click', doLap);
+    btnReset.addEventListener('click', doReset);
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space')  { e.preventDefault(); running ? doPause() : doStart(); }
+      if (e.key  === 'l' || e.key === 'L') { if (running) doLap(); }
+      if (e.key  === 'r' || e.key === 'R') doReset();
     });
   </script>
 </body>
