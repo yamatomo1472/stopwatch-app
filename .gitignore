@@ -1,0 +1,18 @@
+# Environment variables — never commit these
+.env.local
+.env*.local
+*.env
+
+# Next.js build output
+twitter-clone/.next/
+twitter-clone/out/
+
+# Dependencies
+twitter-clone/node_modules/
+
+# Vercel
+twitter-clone/.vercel
+
+# OS
+.DS_Store
+Thumbs.db
